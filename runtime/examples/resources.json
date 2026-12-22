@@ -1,0 +1,32 @@
+{
+  "type": "ui",
+  "title": "插件资料",
+  "fallback": "插件由技能、可选的 MCP 服务和宿主提供的展示能力组成。",
+  "blocks": [
+    {
+      "kind": "gallery",
+      "label": "开发指南",
+      "items": [
+        {
+          "title": "插件打包",
+          "detail": "清单和本地插件目录的使用方式。",
+          "source": "OpenAI Developers",
+          "url": "https://developers.openai.com/plugins/build/plugins"
+        },
+        {
+          "title": "界面通信",
+          "detail": "了解宿主与界面之间的消息传递。",
+          "source": "OpenAI Developers",
+          "url": "https://developers.openai.com/plugins/build/chatgpt-ui"
+        }
+      ]
+    },
+    {
+      "kind": "textarea",
+      "id": "memo",
+      "label": "阅读笔记",
+      "value": "记录需要验证的宿主能力。"
+    }
+  ],
+  "followUp": "请根据我选的资料和笔记列出待办。"
+}

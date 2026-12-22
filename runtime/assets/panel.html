@@ -1,0 +1,525 @@
+<section id="__ROOT__" aria-label="交互选项">
+  <style>
+    #__ROOT__ {
+      --iui-control-height:max(40px, calc(1.45em + 20px));
+      --iui-surface:color-mix(in srgb, var(--foreground) 4.5%, transparent);
+      --iui-edge:color-mix(in srgb, var(--foreground) 13.8%, transparent);
+      --iui-hover:color-mix(in srgb, var(--foreground) 9%, transparent);
+      --iui-subtle:color-mix(in srgb, var(--foreground) 23%, transparent);
+      display:grid; gap:16px; overflow-wrap:anywhere; color:var(--foreground);
+      accent-color:var(--foreground);
+    }
+    #__ROOT__ ::selection { color:var(--background); background:var(--foreground); }
+    #__ROOT__ .scene:first-child > strong { padding-inline-end:92px; }
+    #__ROOT__ .simple { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+    #__ROOT__ .send-row { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+    #__ROOT__ .scene + .scene, #__ROOT__ .reply { border-top:1px solid var(--border); padding-top:16px; margin-top:16px; }
+    #__ROOT__ .reply { margin-top:0; }
+    #__ROOT__ .scene { display:grid; gap:12px; min-width:0; }
+    #__ROOT__ .flow { display:flex; align-items:center; flex-wrap:wrap; gap:10px 0; padding-block:12px; }
+    #__ROOT__ .link { display:flex; align-items:center; max-width:100%; }
+    #__ROOT__ .node { border-radius:9px; padding:9px 11px; background:var(--muted); font-weight:500; }
+    #__ROOT__ .node[aria-current] { background:var(--foreground); color:var(--background); }
+    #__ROOT__ .arrow { width:26px; margin:0 4px; flex-shrink:0; }
+    #__ROOT__ .line { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px 14px; }
+    #__ROOT__ .track { height:9px; background:var(--muted); border-radius:6px; overflow:hidden; margin-block:7px; }
+    #__ROOT__ .bar { height:100%; background:var(--foreground); border-radius:inherit; }
+    #__ROOT__ .choice { display:grid; gap:8px; min-width:0; }
+    #__ROOT__ .fact { margin-top:5px; }
+    #__ROOT__ .reply { display:grid; gap:10px; }
+    #__ROOT__ .iui-field { display:grid; gap:10px; min-width:0; align-content:start; }
+    #__ROOT__ .iui-button {
+      display:inline-flex; justify-content:center; align-items:center; gap:7px;
+      font:inherit; font-size:var(--font-size-base,14px); line-height:1.35; font-weight:500;
+      min-height:34px; box-sizing:border-box; max-width:100%; margin:0; padding:7px 12px;
+      border:1px solid var(--iui-edge); border-radius:9px; background:var(--iui-surface);
+      color:var(--foreground); white-space:normal; overflow-wrap:anywhere;
+      appearance:none; box-shadow:none; text-align:center;
+    }
+    #__ROOT__ .iui-ghost { background:transparent; border-color:transparent; padding-inline:9px; }
+    #__ROOT__ .iui-block { width:100%; }
+    #__ROOT__ .iui-button[aria-pressed] { padding-inline:15px; gap:5px; }
+    #__ROOT__ .iui-button[aria-pressed=true] { padding-inline:7px; }
+    #__ROOT__ .iui-button:enabled:hover { background:var(--iui-hover); }
+    #__ROOT__ .iui-button:is(.iui-primary,[aria-pressed=true],[aria-expanded=true]) {
+      color:var(--background); background:var(--foreground); border-color:transparent;
+    }
+    #__ROOT__ .iui-button:is(.iui-primary,[aria-pressed=true],[aria-expanded=true]):enabled:hover {
+      background:color-mix(in srgb,var(--foreground) 88%,var(--background));
+    }
+    #__ROOT__ .iui-button:enabled:active { opacity:.8; }
+    #__ROOT__ .iui-button:disabled { opacity:.46; cursor:default; }
+    #__ROOT__ .iui-check { display:inline-flex; align-items:center; gap:8px; min-height:24px; width:fit-content; max-width:100%; }
+    #__ROOT__ .iui-mark {
+      appearance:none; display:inline-grid; place-items:center; box-sizing:border-box;
+      margin:0; padding:0; flex:none; width:16px; height:16px; border-radius:4px;
+      border:1px solid var(--iui-subtle); background:var(--iui-surface); box-shadow:none;
+    }
+    #__ROOT__ .iui-check:hover .iui-mark:not(:checked) { background:var(--iui-hover); border-color:currentColor; }
+    #__ROOT__ .iui-mark:checked { background:var(--foreground); border-color:var(--foreground); }
+    #__ROOT__ .iui-mark:checked::after, #__ROOT__ .iui-button[aria-pressed=true]::before {
+      content:""; display:block; box-sizing:border-box; flex:none; width:11px; height:8px;
+      background:var(--background);
+      clip-path:polygon(0 45%,13% 27%,39% 62%,87% 0,100% 18%,39% 100%);
+    }
+    #__ROOT__ .iui-mark[type=radio] { border-radius:50%; }
+    #__ROOT__ .iui-mark[type=radio]:checked::after { width:6px; height:6px; border-radius:50%; clip-path:none; }
+    #__ROOT__ .iui-slider {
+      --rail:linear-gradient(to right,var(--foreground) var(--filled,0%),var(--iui-edge) var(--filled,0%));
+      display:block; appearance:none; width:100%; height:var(--iui-control-height);
+      font:inherit; margin:0; padding:0; border:0; box-shadow:none; background:transparent;
+      border-radius:10px; box-sizing:border-box; color:var(--foreground);
+    }
+    #__ROOT__ .iui-slider::-webkit-slider-runnable-track {
+      height:4px; background:var(--rail); border:0; border-radius:4px;
+    }
+    #__ROOT__ .iui-slider::-webkit-slider-thumb {
+      appearance:none; height:16px; width:16px; margin-top:-6px; border:0; border-radius:50%;
+      background:var(--foreground); box-shadow:0 0 0 2px var(--background);
+    }
+    #__ROOT__ .iui-slider::-moz-range-track { height:4px; background:var(--rail); border-radius:4px; }
+    #__ROOT__ .iui-slider::-moz-range-thumb {
+      height:16px; width:16px; border:0; border-radius:50%; background:var(--foreground);
+      box-shadow:0 0 0 2px var(--background);
+    }
+    #__ROOT__ :is(.iui-button,.iui-mark,.iui-slider):focus { outline:none; }
+    #__ROOT__ .iui-editor, #__ROOT__ .iui-editor:focus {
+      display:block; box-sizing:border-box; width:100%; min-width:0;
+      min-height:var(--iui-control-height); padding:9px 12px; border-radius:10px;
+      color:var(--foreground); font:inherit; line-height:1.45;
+      background:var(--iui-surface) padding-box;
+      border:1px solid var(--iui-edge);
+      box-shadow:none; outline:none;
+    }
+    #__ROOT__ textarea.iui-editor, #__ROOT__ textarea.iui-editor:focus {
+      min-height:70px; padding:12px; field-sizing:content; resize:none;
+    }
+    @supports (appearance:base-select) and selector(select::picker(select)) {
+      #__ROOT__ select.iui-editor, #__ROOT__ select.iui-editor::picker(select) {
+        appearance:base-select;
+      }
+      #__ROOT__ select.iui-editor, #__ROOT__ select.iui-editor:focus {
+        display:flex; align-items:center; justify-content:space-between;
+        gap:12px; padding-inline-end:16px; text-align:start;
+      }
+      #__ROOT__ select.iui-editor::picker-icon {
+        content:""; flex:none; width:11px; height:7px;
+        background:var(--foreground); opacity:.72;
+        clip-path:polygon(0 18%,12% 0,50% 61%,88% 0,100% 18%,50% 100%);
+      }
+      #__ROOT__ select.iui-editor:open::picker-icon { transform:rotate(180deg); }
+      #__ROOT__ select.iui-editor::picker(select) {
+        box-sizing:border-box; width:anchor-size(width); min-width:0; max-height:280px;
+        padding:5px; margin-block:5px; border:1px solid var(--iui-edge); border-radius:12px;
+        color:var(--foreground); background:color-mix(in srgb,var(--foreground) 4%,var(--background));
+        box-shadow:0 5px 18px rgb(0 0 0 / .14),0 1px 4px rgb(0 0 0 / .06);
+        font:inherit; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+      }
+      #__ROOT__ select.iui-editor option {
+        display:flex; align-items:center; gap:12px; box-sizing:border-box;
+        min-height:34px; padding:7px 10px; border:0; border-radius:7px;
+        color:var(--foreground); background:transparent; font:inherit; line-height:1.4;
+        outline:none; white-space:normal; overflow-wrap:anywhere;
+      }
+      #__ROOT__ select.iui-editor option:checked { font-weight:500; background:var(--iui-surface); }
+      #__ROOT__ select.iui-editor option:is(:hover,:focus-visible) { background:var(--iui-hover); }
+      #__ROOT__ select.iui-editor option::checkmark {
+        content:""; order:1; margin-inline-start:auto; flex:none;
+        width:12px; height:9px; background:currentColor;
+        clip-path:polygon(0 45%,13% 27%,39% 62%,87% 0,100% 18%,39% 100%);
+      }
+      @media (pointer:coarse) {
+        #__ROOT__ select.iui-editor option { min-height:44px; }
+      }
+      @media (forced-colors:active) {
+        #__ROOT__ select.iui-editor option:focus-visible { outline:2px solid CanvasText; outline-offset:-2px; }
+        #__ROOT__ select.iui-editor::picker-icon, #__ROOT__ select.iui-editor option::checkmark {
+          forced-color-adjust:none; background:CanvasText;
+        }
+      }
+    }
+    #__ROOT__:not([data-pointer]) :is(.iui-editor,.iui-button,.iui-mark,.iui-slider):focus-visible {
+      outline:2px solid color-mix(in srgb, var(--foreground) 52%, transparent);
+      outline-offset:1px;
+    }
+    @media (pointer:coarse) {
+      #__ROOT__ { --iui-control-height:max(44px,calc(1.45em + 20px)); }
+      #__ROOT__ .iui-editor, #__ROOT__ .iui-editor:focus, #__ROOT__ .iui-slider { font-size:max(16px,1em); }
+      #__ROOT__ .iui-button, #__ROOT__ .iui-check { min-height:44px; }
+    }
+    @media (forced-colors:active) {
+      #__ROOT__ :is(.iui-editor,.iui-button,.iui-mark,.iui-slider):focus { outline:2px solid CanvasText; }
+      #__ROOT__ .iui-mark, #__ROOT__ .iui-slider { appearance:auto; }
+      #__ROOT__ .iui-mark:checked::after { display:none; }
+      #__ROOT__ .iui-button[aria-pressed=true] { border:2px solid ButtonText; }
+    }
+    #__ROOT__ .panels, #__ROOT__ .panels * { min-inline-size:0; }
+    #__ROOT__ .iui-stack { display:grid; gap:10px; }
+    #__ROOT__ .iui-figure { width:100%; display:block; }
+    #__ROOT__ .iui-media { display:block; max-width:100%; max-height:360px; margin:auto; object-fit:contain; }
+    #__ROOT__ .iui-key { display:inline-block; width:.7em; height:.7em; border-radius:50%; margin-inline-end:.35em; }
+    #__ROOT__ .iui-number { font-size:1.35em; font-weight:500; }
+    #__ROOT__ details > summary { overflow-wrap:anywhere; }
+    #__ROOT__ [hidden] { display:none; }
+  </style>
+  <div class="fallback">__FALLBACK__</div>
+  <div class="panels" hidden></div>
+  <div class="reply" hidden></div>
+  <div role="status" aria-live="polite" hidden></div>
+</section>
+<script>
+(() => {
+  const data = __DATA__;
+  const root = document.getElementById('__ROOT__');
+  root.addEventListener('pointerdown',()=>root.setAttribute('data-pointer',''),true);
+  root.addEventListener('keydown',e=>{
+    if(e.key==='Tab') root.removeAttribute('data-pointer');
+  },true);
+  root.addEventListener('focusout',e=>{
+    if(!root.contains(e.relatedTarget)) root.removeAttribute('data-pointer');
+  });
+  const reply = root.querySelector('.reply');
+  const status = root.querySelector('[role=status]');
+  const fallback = root.querySelector('.fallback');
+  const panelsEl = root.querySelector('.panels');
+  function failed() {
+    panelsEl.hidden = reply.hidden = true;
+    fallback.hidden = false;
+    status.hidden = false;
+    status.textContent = '此处交互不可用，已显示文字内容。';
+  }
+  try {
+  const redraw = new Set();
+  const shared = new Map();
+  function paint() {
+    try { for (const fn of redraw) fn(); }
+    catch { failed(); }
+  }
+  /*__UI__*/
+  function element(parent, type, cls, text) {
+    const el = document.createElement(type);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    parent.append(el);
+    return el;
+  }
+  function button(parent, text, fn, main = false) {
+    const el = element(parent, 'button', 'iui-button cursor-interaction', text);
+    if(main) el.classList.add('iui-primary');
+    el.type = 'button';
+    el.addEventListener('click', fn);
+    return el;
+  }
+  function paintSlider(input) {
+    const ratio=(input.valueAsNumber-Number(input.min))/(Number(input.max)-Number(input.min));
+    input.style.setProperty('--filled','calc('+(100*ratio)+'% + '+(8-16*ratio)+'px)');
+  }
+  function makePanel(spec, number) {
+    const scene = element(root.querySelector('.panels'),'section','scene');
+    const heading = element(scene,'strong','',spec.title);
+    heading.id = root.id+'-title-'+number;
+    scene.setAttribute('aria-labelledby',heading.id);
+    const rows = spec.fields || spec.items || [];
+    const simple = spec.type === 'form' && rows.length === 1 && rows[0].options;
+    const controls = simple ? element(scene,'div','simple') : scene;
+    const tags = [...new Set(rows.flatMap(r => r.tags || []))];
+    function readState(s) {
+      s = s || {};
+      const validIndex = Number.isInteger(s.index) && rows[s.index] !== undefined;
+      const tag = tags.includes(s.tag) ? s.tag : '';
+      const index = validIndex && (!tag || rows[s.index].tags?.includes(tag)) ? s.index :
+        tag ? rows.findIndex(r => r.tags?.includes(tag)) : 0;
+      const values = (spec.fields || []).map((f,i) => {
+        const v = s.values?.[i];
+        if (f.options) return f.options.includes(v) ? v : null;
+        return Number.isInteger(v) && v >= f.min && v <= f.max && (v-f.min)%f.step === 0 ? v : f.value;
+      });
+      const sort = ['asc','desc'].includes(s.sort) ? s.sort : '';
+      return {index, tag, values, sort};
+    }
+    let state = readState();
+    let refresh;
+    function update() {
+      changed();
+    }
+    function steps() {
+      const group = element(scene,'div');
+      group.setAttribute('aria-live','polite');
+      const title = element(group,'div','line');
+      const label = element(title,'strong');
+      const count = element(title,'span','text-small tabular-nums');
+      const flow = element(group,'div','flow');
+      const detail = element(group,'div');
+      const actions = element(scene,'div','viz-row');
+      const prev = button(actions,'上一步',() => { state.index--; update(); });
+      const next = button(actions,'下一步',() => { state.index++; update(); },true);
+      refresh = () => {
+        const r = rows[state.index];
+        label.textContent = r.label;
+        count.textContent = (state.index+1) + ' / ' + rows.length;
+        detail.textContent = r.detail;
+        prev.disabled = state.index === 0;
+        next.disabled = state.index === rows.length-1;
+        flow.replaceChildren();
+        r.nodes.forEach((name,i) => {
+          const link = element(flow,'span','link');
+          if (i) {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+            svg.setAttribute('class','arrow');
+            svg.setAttribute('height','16');
+            svg.setAttribute('aria-label','指向');
+            svg.setAttribute('role','img');
+            const path = document.createElementNS(svg.namespaceURI,'path');
+            path.setAttribute('d','M1 8H24M18 2L24 8L18 14');
+            path.setAttribute('stroke','currentColor');
+            path.setAttribute('fill','none');
+            path.setAttribute('stroke-width','1.5');
+            svg.append(path);
+            link.append(svg);
+          }
+          const node = element(link,'span','node',name);
+          if (i === r.active) node.setAttribute('aria-current','step');
+        });
+      };
+    }
+    function compare() {
+      let filter, sort;
+      const filters = element(scene,'div','viz-grid');
+      if (tags.length) {
+        const holder = element(filters,'label','iui-field','筛选条件');
+        filter = element(holder,'select','iui-editor');
+        for (const t of ['',...tags]) element(filter,'option','',t || '全部').value = t;
+        filter.onchange = () => {
+          state.tag = filter.value;
+          if (!matches(rows[state.index])) state.index = rows.findIndex(matches);
+          update();
+        };
+      }
+      const matches = r => !state.tag || r.tags?.includes(state.tag);
+      const max = Math.max(...rows.map(r => r.value || 0),0);
+      if (spec.metric) {
+        sort = element(element(filters,'label','iui-field','排序'),'select','iui-editor');
+        for (const [key,name] of [['','原始顺序'],['asc','从低到高'],['desc','从高到低']]) {
+          element(sort,'option','',name).value = key;
+        }
+        sort.onchange=()=>{state.sort=sort.value;update();};
+      }
+      if (!filter && !sort) filters.remove();
+      if (spec.metric) element(scene,'div','text-small',spec.metric + (spec.unit ? '（'+spec.unit+'）' : ''));
+      const list = element(scene,'div','iui-stack');
+      const entries = rows.map((r,i) => {
+        const box = element(list,'div');
+        const line = element(box,'div','line');
+        const pick = button(line,r.label,() => { state.index = i; update(); });
+        if (spec.metric) {
+          element(line,'span','tabular-nums',r.value.toLocaleString('zh-CN') + (spec.unit || ''));
+          const track = element(box,'div','track');
+          track.setAttribute('aria-hidden','true');
+          element(track,'div','bar').style.width = (max ? r.value/max*100 : 0)+'%';
+        }
+        if (r.tags?.length) element(box,'div','text-small fact',r.tags.join(' · '));
+        return {box,pick};
+      });
+      const detail = element(scene,'div','card');
+      detail.setAttribute('aria-live','polite');
+      let lastSort = '';
+      refresh = () => {
+        if (sort) sort.value=state.sort;
+        if(lastSort!==state.sort) {
+          const indexes=rows.map((_,i)=>i);
+          if(state.sort) indexes.sort((i,j)=>(rows[i].value-rows[j].value)*(state.sort==='asc'?1:-1));
+          list.append(...indexes.map(i=>entries[i].box));
+          lastSort=state.sort;
+        }
+        if (filter) filter.value = state.tag;
+        entries.forEach(({box,pick},i) => {
+          box.hidden = !matches(rows[i]);
+          pick.setAttribute('aria-pressed',String(i === state.index));
+        });
+        const r = rows[state.index];
+        detail.textContent = r.label + ' · ' + r.detail;
+      };
+    }
+    function form() {
+      const renderers = rows.map((f,i) => {
+        const block = simple ? controls : element(scene,'div','choice');
+        if (f.options) {
+          const id = root.id+'-field-'+number+'-'+i;
+          if (!simple) element(block,'div','',f.label).id = id;
+          const group = element(block,'div','viz-row');
+          group.setAttribute('role','group');
+          group.setAttribute('aria-labelledby',simple ? heading.id : id);
+          const opts = f.options.map(v => button(group,v,() => { state.values[i]=v; update(); }));
+          return () => opts.forEach((btn,j) => btn.setAttribute('aria-pressed',String(state.values[i] === f.options[j])));
+        }
+        const label = element(block,'label','iui-field');
+        const summary = element(label,'span','tabular-nums');
+        const input = element(label,'input','iui-slider cursor-interaction');
+        Object.assign(input,{type:'range',min:f.min,max:f.max,step:f.step});
+        input.oninput = () => { state.values[i] = input.valueAsNumber; update(); };
+        return () => {
+          input.value = state.values[i];
+          paintSlider(input);
+          summary.textContent = f.label + '　' + input.value + (f.unit || '');
+          input.setAttribute('aria-valuetext',input.value + (f.unit || ''));
+        };
+      });
+      refresh = () => renderers.forEach(draw => draw());
+    }
+    const ui = spec.type==='ui' ? mountUI(scene,spec) : null;
+    if(!ui) {
+      ({steps,compare,form})[spec.type]();
+      redraw.add(refresh);
+    }
+    const prefix = '【'+spec.title+'】';
+    function decision() {
+      if(ui) {
+        const summary=ui.summary();
+        return summary ? prefix+summary : null;
+      }
+      if (spec.type === 'form') {
+        if (state.values.includes(null)) return null;
+        if (simple) return prefix+state.values[0];
+        return prefix+rows.map((r,i) => r.label+' '+state.values[i]+(r.unit || '')).join('，');
+      }
+      const r = rows[state.index];
+      if (spec.type === 'steps') return prefix+'第 '+(state.index+1)+' 步 · '+r.label;
+      return prefix+r.label+(spec.metric ? '（'+spec.metric+' '+r.value+(spec.unit || '')+'）' : '');
+    }
+    let add, remove;
+    if (data.followUp) {
+      const actions = ui?.actions || element(controls,'div','viz-row');
+      add = button(actions,'加入指令',() => editLine(prefix,decision()));
+      remove = button(actions,'撤回',() => editLine(prefix,null));
+      add.classList.add('iui-ghost');
+      remove.classList.add('iui-ghost');
+    }
+    return {
+      save:() => ui ? ui.save() : state,
+      load(saved) { if(ui) ui.load(saved); else state = readState(saved); },
+      sync(lines) {
+        if (!add) return;
+        const old = lines.filter(line => line.startsWith(prefix));
+        const current = decision();
+        const same = old[0] === current;
+        add.disabled = !current || same || old.length > 1;
+        add.hidden = same;
+        add.textContent = old.length > 1 ? '请先合并同名行' : old.length ? '更新此行' : '加入指令';
+        remove.textContent = same ? '撤回选择' : '撤回';
+        remove.hidden = old.length !== 1;
+      }
+    };
+  }
+
+  const panels = (data.cards || [data]).map(makePanel);
+  const newline = String.fromCharCode(10);
+  let draft, send, busy = false, lastRequest = null;
+  function say(text) {
+    status.hidden = !text;
+    status.textContent = text;
+  }
+  function sync() {
+    if (!draft) return;
+    const lines = draft.value.split(newline);
+    panels.forEach(panel => panel.sync(lines));
+    send.disabled = busy || !draft.value.trim() || draft.value === data.followUp || lastRequest === draft.value;
+    send.setAttribute('aria-busy',String(busy));
+    send.textContent = busy ? '等待确认…' : typeof window.openai?.sendFollowUpMessage==='function' ? '发送到当前对话' : '选中草稿以复制';
+  }
+  function editLine(prefix,value) {
+    const lines = draft.value.split(newline);
+    const i = lines.findIndex(line => line.startsWith(prefix));
+    if (i >= 0 && value === null) lines.splice(i,1);
+    else if (i >= 0) lines[i] = value;
+    else if (value) lines.push(value);
+    draft.value = lines.join(newline).trimEnd();
+    changed();
+  }
+  let timer, localRevision=0;
+  function changed(skipPaint=false) {
+    say('');
+    if(!skipPaint) paint();
+    sync();
+    clearTimeout(timer);
+    localRevision++;
+    timer = setTimeout(() => {
+      const snapshot = {modelContent:null,privateContent:{
+        id:root.id, revision:localRevision, cards:panels.map(panel => panel.save()), draft:draft?.value
+      }};
+      if (new TextEncoder().encode(JSON.stringify(snapshot)).length >= 16000) {
+        say('草稿较长，仅在当前画面保留。');
+        return;
+      }
+      const warn = () => { if(!busy) say('状态未保存，请保留需要的内容。'); };
+      try { Promise.resolve(window.openai?.setWidgetState?.(snapshot)).catch(warn); }
+      catch { warn(); }
+    },160);
+  }
+  function restore(snapshot) {
+    const saved = snapshot?.privateContent;
+    const s = saved?.id === root.id ? saved : {};
+    if(Number.isSafeInteger(s.revision)&&s.revision>=0) localRevision=s.revision;
+    panels.forEach((p,i) => p.load(s.cards?.[i]));
+    paint();
+    if (draft) {
+      const text = typeof s.draft === 'string' ? s.draft : data.followUp;
+      if (text !== draft.value) draft.value = text;
+    }
+    sync();
+  }
+  function manual() {
+    draft.focus();
+    draft.select();
+    say('已选中草稿。请复制到当前对话输入框发送。');
+  }
+  async function submit(event) {
+    if (!event.isTrusted || send.disabled || !fallback.hidden || !root.isConnected) return;
+    if (typeof window.openai?.sendFollowUpMessage !== 'function') return manual();
+    const prompt = draft.value;
+    busy = true;
+    sync();
+    try {
+      const result = await window.openai.sendFollowUpMessage({prompt,title:'把这份指令发到当前对话？'});
+      if (result === false || result?.isError || result?.cancelled || result?.canceled) {
+        say('未发送，草稿已保留。');
+      } else {
+        lastRequest = prompt;
+        say('已请求 Codex 发送，请以对话中的消息为准。');
+      }
+    } catch {
+      say('发送未确认，草稿已保留。可重试或复制到输入框。');
+    } finally { busy = false; sync(); }
+  }
+  if (data.followUp) {
+    reply.hidden = false;
+    const field = element(reply,'div','iui-field');
+    const label = element(field,'label','','指令草稿');
+    draft = element(field,'textarea','iui-editor');
+    draft.id = root.id+'-draft';
+    label.htmlFor = draft.id;
+    draft.rows = Math.min(6,panels.length+2);
+    draft.oninput = () => changed(true);
+    const actions = element(reply,'div','send-row');
+    const canSend = typeof window.openai?.sendFollowUpMessage === 'function';
+    if (canSend) button(actions,'复制草稿',async event=>{
+      if(!event.isTrusted) return;
+      try { await navigator.clipboard.writeText(draft.value); say('已复制草稿。'); }
+      catch { manual(); }
+    }).classList.add('iui-ghost');
+    send = button(actions,canSend ? '发送到当前对话' : '选中草稿以复制',submit,true);
+  }
+  fallback.hidden = true;
+  panelsEl.hidden = false;
+  restore(window.openai?.widgetState);
+  window.addEventListener('openai:set_globals', event => {
+    const globals = event.detail?.globals;
+    if (globals && Object.hasOwn(globals,'widgetState') && !busy) {
+      const saved=globals.widgetState?.privateContent;
+      if(saved && saved.id!==root.id) return;
+      if(Number.isSafeInteger(saved?.revision) && saved.revision<localRevision) return;
+      try { restore(globals.widgetState); } catch { failed(); }
+    }
+  });
+  } catch { failed(); }
+})();
+</script>

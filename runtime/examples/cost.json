@@ -1,0 +1,155 @@
+{
+  "type": "ui",
+  "title": "费用试算 · 示例",
+  "fallback": "5 件 × 每件 20 元，合计 100 元。示例单价可调整。",
+  "reset": true,
+  "blocks": [
+    {
+      "kind": "grid",
+      "label": "用量",
+      "children": [
+        {
+          "kind": "range",
+          "id": "qty",
+          "label": "数量",
+          "min": 1,
+          "max": 10,
+          "step": 1,
+          "value": 5,
+          "unit": " 件"
+        },
+        {
+          "kind": "number",
+          "id": "price",
+          "label": "单价",
+          "min": 1,
+          "max": 500,
+          "step": 1,
+          "value": 20,
+          "unit": "元"
+        }
+      ]
+    },
+    {
+      "kind": "check",
+      "label": "加急配送",
+      "id": "express"
+    },
+    {
+      "kind": "select",
+      "label": "运费",
+      "id": "fee",
+      "when": "$express",
+      "options": [
+        "10 元",
+        "20 元"
+      ],
+      "value": "10 元"
+    },
+    {
+      "kind": "value",
+      "label": "合计",
+      "unit": " 元",
+      "expr": [
+        "+",
+        [
+          "*",
+          "$qty",
+          "$price"
+        ],
+        [
+          "if",
+          "$express",
+          [
+            "if",
+            [
+              "==",
+              "$fee",
+              "10 元"
+            ],
+            10,
+            20
+          ],
+          0
+        ]
+      ]
+    },
+    {
+      "kind": "plot",
+      "label": "商品小计（元，不含运费）",
+      "focus": ["-", "$qty", 1],
+      "mode": "bar",
+      "labels": [
+        "1 件",
+        "2 件",
+        "3 件",
+        "4 件",
+        "5 件",
+        "6 件",
+        "7 件",
+        "8 件",
+        "9 件",
+        "10 件"
+      ],
+      "unit": "元",
+      "series": [
+        {
+          "label": "小计",
+          "values": [
+            [
+              "*",
+              1,
+              "$price"
+            ],
+            [
+              "*",
+              2,
+              "$price"
+            ],
+            [
+              "*",
+              3,
+              "$price"
+            ],
+            [
+              "*",
+              4,
+              "$price"
+            ],
+            [
+              "*",
+              5,
+              "$price"
+            ],
+            [
+              "*",
+              6,
+              "$price"
+            ],
+            [
+              "*",
+              7,
+              "$price"
+            ],
+            [
+              "*",
+              8,
+              "$price"
+            ],
+            [
+              "*",
+              9,
+              "$price"
+            ],
+            [
+              "*",
+              10,
+              "$price"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "followUp": "请按我的选择列出计算过程。"
+}

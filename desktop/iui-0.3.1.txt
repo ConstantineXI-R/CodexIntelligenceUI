@@ -1,0 +1,4 @@
+---
+description: "Intelligence UI · 开启当前对话的交互界面，追加 off 关闭或 status 查询"
+---
+/iui

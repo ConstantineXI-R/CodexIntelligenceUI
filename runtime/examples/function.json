@@ -1,0 +1,47 @@
+{
+  "type": "ui",
+  "title": "二次函数",
+  "fallback": "y = ax²，a 为正时开口向上，a 为负时开口向下。",
+  "blocks": [
+    {
+      "kind": "range",
+      "label": "系数 a",
+      "id": "scale",
+      "min": -3,
+      "max": 3,
+      "step": 0.5,
+      "value": 1
+    },
+    {
+      "kind": "plot",
+      "mode": "line",
+      "label": "y = ax² 与 y = x",
+      "domain": [
+        -3,
+        3
+      ],
+      "band": [
+        -1,
+        1
+      ],
+      "series": [
+        {
+          "label": "ax²",
+          "fn": [
+            "*",
+            "$scale",
+            [
+              "pow",
+              "$x",
+              2
+            ]
+          ]
+        },
+        {
+          "label": "x",
+          "fn": "$x"
+        }
+      ]
+    }
+  ]
+}

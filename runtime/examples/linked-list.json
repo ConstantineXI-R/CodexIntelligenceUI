@@ -1,0 +1,41 @@
+{
+  "type": "steps",
+  "title": "在 A 和 B 之间插入 X",
+  "items": [
+    {
+      "label": "初始链表",
+      "nodes": [
+        "A",
+        "B",
+        "C",
+        "NULL"
+      ],
+      "active": 0,
+      "detail": "p 指向 A，s 指向新节点 X。"
+    },
+    {
+      "label": "s->next = p->next",
+      "nodes": [
+        "X",
+        "B",
+        "C",
+        "NULL"
+      ],
+      "active": 0,
+      "detail": "先让 X 指向 B。此时 A 仍指向 B，原链表没有断开。"
+    },
+    {
+      "label": "p->next = s",
+      "nodes": [
+        "A",
+        "X",
+        "B",
+        "C",
+        "NULL"
+      ],
+      "active": 1,
+      "detail": "再让 A 指向 X。现在从 A 出发就能访问 X 和 B。"
+    }
+  ],
+  "followUp": "请用 C 语言解释这一步，再给我一道填空练习。"
+}

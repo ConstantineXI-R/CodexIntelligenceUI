@@ -1,0 +1,139 @@
+{
+  "cards": [
+    {
+      "type": "ui",
+      "title": "安排学习",
+      "fallback": "可选学习日期和时长，默认每次 25 分钟。",
+      "reset": true,
+      "blocks": [
+        {
+          "kind": "grid",
+          "label": "安排",
+          "children": [
+            {
+              "kind": "date",
+              "id": "day",
+              "label": "开始日期"
+            },
+            {
+              "kind": "text",
+              "id": "topic",
+              "label": "复习主题",
+              "required": true
+            }
+          ]
+        },
+        {
+          "kind": "radio",
+          "id": "mode",
+          "label": "学习方式",
+          "options": [
+            "自测",
+            "阅读"
+          ]
+        },
+        {
+          "kind": "range",
+          "id": "mins",
+          "label": "每次时长",
+          "min": 5,
+          "max": 60,
+          "step": 5,
+          "value": 25,
+          "unit": "分钟"
+        }
+      ]
+    },
+    {
+      "type": "ui",
+      "title": "复习进度",
+      "fallback": "依次完成读代码、画图和手写算法。",
+      "reset": true,
+      "blocks": [
+        {
+          "kind": "tasks",
+          "id": "todo",
+          "label": "完成情况",
+          "options": [
+            "读代码",
+            "画图",
+            "手写算法"
+          ]
+        },
+        {
+          "kind": "progress",
+          "label": "完成进度",
+          "max": 3,
+          "expr": [
+            "count",
+            "$todo"
+          ],
+          "unit": " / 3"
+        },
+        {
+          "kind": "value",
+          "label": "预计剩余时间",
+          "expr": [
+            "*",
+            [
+              "-",
+              3,
+              [
+                "count",
+                "$todo"
+              ]
+            ],
+            "$mins"
+          ],
+          "unit": " 分钟"
+        },
+        {
+          "kind": "quiz",
+          "id": "test",
+          "label": "插入节点时先修改哪个指针？",
+          "options": [
+            "新节点的 next",
+            "前驱节点的 next"
+          ],
+          "answer": "新节点的 next",
+          "explain": "先保留原后继节点的地址。",
+          "when": [
+            "==",
+            "$mode",
+            "自测"
+          ]
+        },
+        {
+          "kind": "details",
+          "label": "查看复习卡片和计时器",
+          "children": [
+            {
+              "kind": "deck",
+              "label": "记忆卡",
+              "items": [
+                {
+                  "title": "单链表靠什么找到后继？",
+                  "detail": "读取当前节点的 next。"
+                },
+                {
+                  "title": "尾节点的 next 通常是什么？",
+                  "detail": "非循环单链表中为 NULL。"
+                }
+              ]
+            },
+            {
+              "kind": "timer",
+              "label": "自测倒计时",
+              "seconds": 60
+            },
+            {
+              "kind": "clock",
+              "label": "本地时间"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "followUp": "请按我的学习安排和当前进度，给出下一步练习。"
+}
