@@ -1,4 +1,12 @@
-function accessory(box,b) {
+function citeSource(holder,item) {
+    if(item.asOf) element(holder,'div','text-small','资料时间 · '+item.asOf);
+    if(item.url) {
+      const a=element(holder,'a','text-small',item.source);
+      Object.assign(a,{href:item.url,target:'_blank',rel:'noopener noreferrer'});
+      a.addEventListener('click',event=>{if(!event.isTrusted) event.preventDefault();});
+    } else if(item.source) element(holder,'div','text-small',item.source);
+  }
+  function accessory(box,b) {
     const k=b.kind;
     element(box,'div','',b.label);
     if(k==='rich') {
@@ -92,12 +100,7 @@ function accessory(box,b) {
           element(pair,'dd','tabular-nums',value);
         }
       }
-      if(item.asOf) element(holder,'div','text-small','资料时间 · '+item.asOf);
-      if(item.url) {
-        const a=element(holder,'a','text-small',item.source);
-        Object.assign(a,{href:item.url,target:'_blank',rel:'noopener noreferrer'});
-        a.addEventListener('click',event=>{if(!event.isTrusted) event.preventDefault();});
-      } else element(holder,'div','text-small',item.source);
+      citeSource(holder,item);
     }
     if(k==='catalog') {
       const grid=element(box,'div','viz-grid');

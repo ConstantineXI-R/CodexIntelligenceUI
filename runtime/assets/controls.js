@@ -155,6 +155,11 @@
         const inner=element(wrap,'div',k==='grid'?'viz-grid':k==='row'?'viz-row':'iui-stack');
         inner.setAttribute('aria-label',b.label);
         for(const c of b.children) mount(inner,c);
+      } else if(k==='matrix') {
+        const field=mountMatrix(box,b);
+        fields.push(field);
+        shared.set(b.id,field);
+        parts.push({box,get:field.decision});
       } else if(b.id) input(box,b);
       else if(['value','progress','note','badge'].includes(k)) {
         const label=element(box,'div','text-small',b.label);
@@ -202,7 +207,7 @@
     scene.addEventListener('toggle',()=>sync(),true);
     return {
       actions,
-      save:()=>Object.fromEntries(fields.map(f=>[f.id,f.value])),
+      save:()=>Object.fromEntries(fields.map(f=>[f.id,f.save ? f.save() : f.value])),
       load:s=>fields.forEach(f=>f.restore(s&&Object.hasOwn(s,f.id)?s[f.id]:undefined)),
       summary(){
         if(checks.some(c=>visible(c.box)&&!c.ok())) return null;

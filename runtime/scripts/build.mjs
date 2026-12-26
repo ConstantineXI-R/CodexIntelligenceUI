@@ -9,7 +9,7 @@ function check(ok, field) {
   if (!ok) throw new Error('请检查 ' + field);
 }
 function str(s, max = 80) {
-  return typeof s === 'string' && s.trim() && s.length <= max && !/[\u0000-\u001f]/.test(s);
+  return typeof s === 'string' && s.trim() && s.length <= max && !/[\u0000-\u001f\u2028-\u202e\u2066-\u2069]/.test(s);
 }
 function list(a, max, min = 1) {
   return Array.isArray(a) && a.length >= min && a.length <= max;
@@ -92,8 +92,18 @@ export function build(data) {
   const cards = data.cards??[data];
   const staticText = cards.map(c=>'<p><strong>'+escape(c.title)+'</strong> '+escape(summary(c))+'</p>').join('');
   const assets = cards.some(c=>c.type==='ui') ? ['controls.js','figures.js','extras.js'] : [];
+  let matrix=false, scatter=false;
+  function collect(block) {
+    if(block.kind==='matrix') matrix=true;
+    if(block.axes || block.xValues) scatter=true;
+    block.children?.forEach(collect);
+  }
+  cards.forEach(c=>c.blocks?.forEach(collect));
+  if(matrix) assets.push('matrix.js');
+  if(scatter) assets.push('scatter.js');
+  const styles=matrix ? readFileSync(new URL('../assets/matrix.css',import.meta.url),'utf8') : '';
   const code = assets.map(f=>readFileSync(new URL('../assets/'+f,import.meta.url),'utf8')).join('\n');
-  const html = template.replaceAll('__ROOT__',id).replace('/*__UI__*/',()=>code)
+  const html = template.replace('/*__MATRIX_CSS__*/',()=>styles).replaceAll('__ROOT__',id).replace('/*__UI__*/',()=>code)
     .replace(/__DATA__|__FALLBACK__/g,token=>token==='__DATA__'?json:staticText);
   check(Buffer.byteLength(html) < 1_000_000, '片段大小');
   return html;

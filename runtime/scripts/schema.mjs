@@ -6,7 +6,7 @@ function need(ok, message) {
   if (!ok) throw new Error('组件配置无效 · '+message);
 }
 function text(v, n=100) {
-  return typeof v === 'string' && v.trim() && v.length<=n && !/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/u.test(v);
+  return typeof v === 'string' && v.trim() && v.length<=n && !/[\u0000-\u001f\u2028-\u202e\u2066-\u2069]/u.test(v);
 }
 function list(v, max=24) {return Array.isArray(v) && v.length && v.length<=max;}
 function fields(obj,names) {
@@ -48,6 +48,11 @@ function validateInput(b) {
 export function validateUI(cards) {
   const ids=new Set(), refs=new Set();
   let budget=3500, nodes=0;
+  function register(id) {
+    need(text(id,32) && /^[A-Za-z][A-Za-z0-9_]*$/.test(id) &&
+      !['x','constructor','prototype','__proto__'].includes(id) && !ids.has(id),'字段标识重复或无效');
+    ids.add(id);
+  }
   function expr(e,x=false,depth=0) {
     need(--budget>=0 && depth<14,'表达式过长');
     if (isNum(e)||typeof e==='boolean') return;
@@ -61,14 +66,48 @@ export function validateUI(cards) {
     need(n===args.length,'运算符或参数数量');
     args.forEach(a=>expr(a,x,depth+1));
   }
+  function matrix(b) {
+    fields(b,'kind label id when columns rows limit axes');
+    register(b.id);
+    need(list(b.columns,8) && list(b.rows,48) && b.rows.length>=2,'对比表的行列数');
+    for(const col of b.columns) {
+      fields(col,'label unit');
+      need(text(col.label,28) && (col.unit===undefined || text(col.unit,12)),'指标');
+    }
+    need(new Set(b.columns.map(c=>c.label.trim())).size===b.columns.length,'指标重名');
+    if(b.limit!==undefined) need(Number.isInteger(b.limit) && b.limit>=1 && b.limit<=4,'最多可选 1 至 4 项');
+    if(b.axes!==undefined) {
+      need(Array.isArray(b.axes) && b.axes.length===2 && b.axes[0]!==b.axes[1] &&
+        b.axes.every(i=>Number.isInteger(i) && i>=0 && i<b.columns.length),'散点图坐标轴');
+    }
+    const keys=new Set(), labels=new Set();
+    for(const r of b.rows) {
+      fields(r,'key label values tags detail source asOf url when');
+      need(text(r.key,48) && !keys.has(r.key.trim()) && text(r.label,60) && !labels.has(r.label.trim()),'候选标识和名称必须唯一');
+      keys.add(r.key.trim());
+      labels.add(r.label.trim());
+      need(Array.isArray(r.values) && r.values.length===b.columns.length,'候选指标个数');
+      for(const [i,value] of r.values.entries()) {
+        if(value===null) continue;
+        if(b.axes?.includes(i)) need(isNum(value) || Array.isArray(value) || (typeof value==='string' && value.startsWith('$')),'散点轴需要数值');
+        expr(value);
+      }
+      if(r.when!==undefined) expr(r.when);
+      if(r.tags!==undefined) need(list(r.tags,6) && r.tags.every(t=>text(t,24)) && new Set(r.tags).size===r.tags.length,'候选标签');
+      if(r.detail!==undefined) need(text(r.detail,360),'候选详情');
+      if(r.source!==undefined || r.url!==undefined || r.asOf!==undefined) need(text(r.source,160),'候选来源');
+      if(r.asOf!==undefined) need(text(r.asOf,64),'资料时间');
+      if(r.url!==undefined) link(r.url);
+    }
+  }
   function block(b,depth=0) {
     need(++nodes<=96 && depth<6 && text(b?.label), '组件数量、层级或名称');
     const k = b.kind;
     if (b.when!==undefined) expr(b.when);
-    if (inputs.includes(k)) {
-      need(text(b.id,32) && /^[A-Za-z][A-Za-z0-9_]*$/.test(b.id) &&
-        !['x','constructor','prototype','__proto__'].includes(b.id) && !ids.has(b.id),'字段标识重复或无效');
-      ids.add(b.id);
+    if(k==='matrix') {
+      matrix(b);
+    } else if (inputs.includes(k)) {
+      register(b.id);
       validateInput(b);
     } else if (['grid','row','stack','details'].includes(k)) {
       fields(b,'kind label when children');
@@ -80,14 +119,19 @@ export function validateUI(cards) {
       if (k==='progress') need(isNum(b.max)&&b.max>0,'进度上限');
       if (b.unit!==undefined) need(text(b.unit,20),'单位');
     } else if (k==='plot') {
-      fields(b,'kind label when mode series labels band unit domain focus');
+      fields(b,'kind label when mode series labels band unit domain focus xValues xLabel');
       if(b.focus!==undefined) expr(b.focus);
       need(['line','bar','scatter','pie'].includes(b.mode) && list(b.series,b.mode==='pie'?1:6),'图表');
       if (b.unit!==undefined) need(text(b.unit,16),'图表单位');
       const curve=b.domain!==undefined;
-      if (curve) need(['line','scatter'].includes(b.mode) && b.domain.length===2 && Array.isArray(b.domain) &&
+      if (curve) need(['line','scatter'].includes(b.mode) && Array.isArray(b.domain) && b.domain.length===2 &&
         b.domain.every(n=>isNum(n)&&Math.abs(n)<1e9) && b.domain[0]<b.domain[1] && b.labels===undefined,'定义域');
       else need(list(b.labels,b.mode==='pie'?6:80) && b.labels.every(s=>text(s,32)),'横轴');
+      if (b.xValues!==undefined || b.xLabel!==undefined) {
+        need(!curve && b.mode==='scatter' && text(b.xLabel,40) && Array.isArray(b.xValues) &&
+          b.xValues.length===b.labels.length,'散点横坐标');
+        b.xValues.forEach(x=>expr(x));
+      }
       if (b.band!==undefined) need(b.mode!=='pie' && Array.isArray(b.band) && b.band.length===2 && b.band.every(isNum) && b.band[0]<=b.band[1],'参考带');
       b.series.forEach(s=>{
         fields(s,curve?'label fn':'label values');

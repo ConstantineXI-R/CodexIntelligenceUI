@@ -28,7 +28,8 @@ test('Visualize sandbox: both themes, keyboard, mobile layout, scripts and focus
     for(const file of readdirSync(folder).filter(n=>n.endsWith('.json'))){
       const key=file.slice(0,-5);
       const raw=join(out,key+'.html'), wrapped=join(out,key+'-wrapped.html');
-      writeFileSync(raw,build(JSON.parse(readFileSync(join(folder,file),'utf8'))),{flag:'wx'});
+      const example=JSON.parse(readFileSync(join(folder,file),'utf8'));
+      writeFileSync(raw,build(example),{flag:'wx'});
       execFileSync('py',['-3.14','-X','utf8',IUI_RENDER,raw,wrapped],{stdio:'pipe'});
       await Promise.all(pages.map(async({p,colorScheme,width})=>{
         await p.goto(pathToFileURL(wrapped).href,{waitUntil:'domcontentloaded'});
@@ -46,6 +47,73 @@ test('Visualize sandbox: both themes, keyboard, mobile layout, scripts and focus
             assert.ok(Math.max(...rgb)-Math.min(...rgb)<12,css);
           }
           assert.equal(colors[3],'none');
+        }
+        if(key==='shortlist') {
+          const byName=name=>f.getByRole('button',{name,exact:true});
+          const mark=name=>f.getByRole('checkbox',{name,exact:true});
+          const checkWidth=async mode=>{
+            const overflow=await r.evaluate(el=>el.scrollWidth-el.clientWidth);
+            assert.ok(overflow<=1,[mode,width,overflow].join(' '));
+          };
+          assert.equal(await f.locator('.mx-row:visible:not(.mx-headings)').count(),4);
+          assert.equal(await f.locator('.mx-blank:visible').count(),0);
+          const controls=await f.locator('.mx-filters :is(input,select)').evaluateAll(els=>els.map(el=>{
+            const rect=el.getBoundingClientRect();
+            return {h:rect.height,y:rect.y};
+          }));
+          assert.ok(controls.every(c=>Math.abs(c.h-controls[0].h)<.5));
+          assert.ok(Math.abs(controls[1].y-controls[2].y)<.5);
+          if(width>540) assert.ok(Math.abs(controls[0].y-controls[2].y)<.5);
+          await mark('轻羽 S').press('Space');
+          await mark('长续航 Max').check();
+          await neutral(mark('轻羽 S'));
+          await checkWidth('list');
+          await shot('choices');
+          await byName('散点图').click();
+          await byName('散点图').hover();
+          await p.waitForTimeout(200);
+          const contrast=await byName('散点图').evaluate(el=>{
+            const style=getComputedStyle(el);
+            return [style.backgroundColor,style.color];
+          });
+          assert.notEqual(contrast[0],contrast[1]);
+          assert.equal(await f.locator('.iui-figure circle:not([stroke])').count(),4);
+          if(width>=650) {
+            const graph=await f.locator('.iui-figure').boundingBox();
+            const panel=await f.locator('.mx-inspector').boundingBox();
+            assert.ok(panel.x>=graph.x+graph.width && panel.width>180);
+            const nav=await f.locator('.mx-plot .viz-row button').evaluateAll(nodes=>
+              nodes.map(el=>el.getBoundingClientRect().top));
+            assert.equal(nav.length,3);
+            assert.ok(nav.every(y=>Math.abs(y-nav[0])<1));
+            assert.ok(await f.locator('.mx-inspector').getByText('2,799 元').isVisible());
+          }
+          await checkWidth('scatter');
+          await shot('xy');
+          await byName('并排对比').click();
+          await mark('只看差异').check();
+          assert.equal(await f.locator('.mx-filters:visible,.mx-blank:visible,.mx-list:visible').count(),0);
+          assert.equal(await f.getByRole('row').count(),4);
+          await byName('首选 轻羽 S').click();
+          await neutral(byName('首选 轻羽 S'));
+          await byName('加入指令').click();
+          await checkWidth('comparison');
+          assert.match(await f.getByLabel('指令草稿').inputValue(),/首选 轻羽 S，备选 长续航 Max/);
+          await byName('撤销').click();
+          assert.equal(await f.getByLabel('指令草稿').inputValue(),example.followUp);
+          await byName('重做').click();
+          await shot('diff');
+          await byName('列表').click();
+          await mark('微光 Mini').check();
+          await byName('并排对比').click();
+          await checkWidth('three columns');
+          const scroll=await f.locator('.mx-scroll').evaluate(el=>{
+            const x=el.querySelector('th').getBoundingClientRect().left;
+            el.scrollLeft=el.scrollWidth;
+            return [el.scrollLeft,el.querySelector('th').getBoundingClientRect().left-x];
+          });
+          if(width===320) assert.ok(scroll[0]>0);
+          assert.ok(Math.abs(scroll[1])<1);
         }
         if(key==='next'){
           const choice=f.getByRole('button',{name:'链表插入'});

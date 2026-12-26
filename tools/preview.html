@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>手机怎么选 · Intelligence UI 桌面离线示例</title>
+<style>
+  :root {
+    color-scheme:light dark;
+    --background:#fff; --foreground:#202024; --border:#e7e7ea; --muted:#f4f4f5;
+    --font-size-base:15px; --font-size-small:13px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --background:#202024; --foreground:#f4f4f5; --border:#37373c; --muted:#303035; }
+  }
+  * { box-sizing:border-box; }
+  body {
+    font:400 var(--font-size-base)/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif;
+    color:var(--foreground); background:var(--background); margin:0;
+  }
+  main { width:min(800px,calc(100% - 48px)); margin:32px auto 40px; }
+  header { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px 24px; margin-bottom:24px; }
+  header, footer { font-size:var(--font-size-small); color:color-mix(in srgb,var(--foreground) 72%,transparent); }
+  summary, .cursor-interaction { cursor:pointer; }
+  header details[open] { flex-basis:100%; }
+  header details p { margin:8px 0 0; }
+  footer { border-top:1px solid var(--border); padding-top:14px; margin-top:20px; }
+  input, label, select, button, textarea { color:inherit; font:inherit; }
+  .text-small { font-size:var(--font-size-small); }
+  .tabular-nums { font-variant-numeric:tabular-nums; }
+  .viz-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .viz-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:12px; }
+  @media (max-width:540px) { main { margin:16px auto; width:calc(100% - 32px); } }
+</style>
+<main>
+  <header>
+    <span>勾选两款机型，再点「并排对比」设置首选。</span>
+    <details>
+      <summary>键盘操作</summary>
+      <p>从搜索框按 ↓ 进入列表。用 ↑ ↓ 移动，空格勾选，Enter 查看详情，Esc 回到搜索框。</p>
+    </details>
+  </header>
+  <!-- PANEL -->
+  <footer>桌面离线示例 · 数据均为虚构。草稿可手动复制，关闭页面后不会保留，也不会发送到 Codex。</footer>
+</main>
+</html>

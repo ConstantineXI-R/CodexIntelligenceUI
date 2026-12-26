@@ -1,0 +1,144 @@
+{
+  "type": "ui",
+  "title": "手机怎么选 · 模拟数据",
+  "fallback": "示例预算 3,500 元，可选轻羽 S、长续航 Max、微光 Mini 或均衡 Plus。微光 Mini 最轻，长续航 Max 电池容量最大。数据均为虚构。",
+  "reset": true,
+  "blocks": [
+    {
+      "kind": "range",
+      "label": "预算上限",
+      "id": "budget",
+      "unit": " 元",
+      "min": 2500,
+      "max": 4000,
+      "step": 100,
+      "value": 3500
+    },
+    {
+      "kind": "matrix",
+      "label": "入选机型",
+      "id": "phones",
+      "limit": 3,
+      "axes": [
+        1,
+        2
+      ],
+      "columns": [
+        {
+          "label": "价格",
+          "unit": " 元"
+        },
+        {
+          "label": "重量",
+          "unit": " g"
+        },
+        {
+          "label": "电池",
+          "unit": " mAh"
+        },
+        {
+          "label": "存储",
+          "unit": " GB"
+        }
+      ],
+      "rows": [
+        {
+          "key": "air",
+          "label": "轻羽 S",
+          "values": [
+            2799,
+            168,
+            5100,
+            256
+          ],
+          "tags": [
+            "轻便"
+          ],
+          "when": [
+            "<=",
+            2799,
+            "$budget"
+          ],
+          "detail": "适合长时间单手握持。"
+        },
+        {
+          "key": "max",
+          "label": "长续航 Max",
+          "values": [
+            3299,
+            212,
+            6800,
+            256
+          ],
+          "tags": [
+            "长续航"
+          ],
+          "when": [
+            "<=",
+            3299,
+            "$budget"
+          ],
+          "detail": "电池容量最大，机身也最重。"
+        },
+        {
+          "key": "mini",
+          "label": "微光 Mini",
+          "values": [
+            2599,
+            162,
+            4600,
+            256
+          ],
+          "tags": [
+            "轻便"
+          ],
+          "when": [
+            "<=",
+            2599,
+            "$budget"
+          ],
+          "detail": "机身较轻，电池容量也较小。"
+        },
+        {
+          "key": "plus",
+          "label": "均衡 Plus",
+          "values": [
+            2999,
+            185,
+            5800,
+            256
+          ],
+          "tags": [
+            "均衡"
+          ],
+          "when": [
+            "<=",
+            2999,
+            "$budget"
+          ],
+          "detail": "在重量和容量之间取中间值。"
+        },
+        {
+          "key": "travel",
+          "label": "远行 Pro",
+          "values": [
+            3899,
+            197,
+            6400,
+            256
+          ],
+          "tags": [
+            "长续航"
+          ],
+          "when": [
+            "<=",
+            3899,
+            "$budget"
+          ],
+          "detail": "容量接近长续航 Max，重量低一些。"
+        }
+      ]
+    }
+  ],
+  "followUp": "请按我的预算比较下面的机型，说明各自的取舍。"
+}

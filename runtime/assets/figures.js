@@ -3,6 +3,26 @@ function figure(box,b) {
     const series=i=>'var(--viz-series-'+(i%6+1)+')';
     element(box,'div','',b.label);
     const legend=element(box,'div','viz-row text-small');
+    if(b.xValues) {
+      if(b.series.length>1) b.series.forEach((s,i)=>key(i,s.label));
+      else legend.hidden=true;
+      const chart=scatterView(box,b.label);
+      let ready=false;
+      redraw.add(()=>{
+        const xs=b.xValues.map(e=>evaluate(e));
+        const points=xs.flatMap((x,i)=>b.series.map((s,j)=>{
+          const y=evaluate(s.values[i]);
+          return {key:i+'-'+j,x,y,name:b.series.length===1?b.labels[i]:null,
+            color:b.series.length>1?series(j):ink,
+            text:b.labels[i]+' · '+b.xLabel+' '+pointNumber(x)+' · '+s.label+' '+pointNumber(y)+(b.unit||'')};
+        }));
+        const focus=evaluate(b.focus);
+        const caption='横轴 '+b.xLabel+'　纵轴 '+(b.series.length===1?b.series[0].label:'数值')+(b.unit?'（'+b.unit+'）':'');
+        ready=chart(points,{band:b.band,focus:Number.isInteger(focus)?focus+'-0':undefined,
+          caption:caption+(b.band?'　参考区间 '+b.band.map(display).join('–'):'')});
+      });
+      return ()=>ready;
+    }
     const svg=document.createElementNS(ns,'svg');
     box.append(svg);
     svg.setAttribute('class','iui-figure');
